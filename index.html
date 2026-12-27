@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Year End Message</title>
+<meta name="description" content="A sweet, charming, romantic interactive timeline with four heartfelt messages.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Dancing+Script:wght@500;600&family=Lora:ital,wght@0,500;0,700;1,400&family=Nunito:ital,wght@0,400;0,600;1,400&family=Playfair+Display:ital,wght@0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  /* ----------------------------------------------------------------
+     Design tokens (primitive &raquo; semantic &raquo; component)
+     ---------------------------------------------------------------- */
+  :root {
+    /* Primitive colors */
+    --c-sage-50: #f1f6f1;
+    --c-sage-100: #dde7dd;
+    --c-sage-300: #aec7ae;
+    --c-sage-500: #82a082;
+    --c-sage-700: #5b775b;
+    --c-ink: #313131;
+    --c-ink-soft: #5a5a5a;
+    --c-soft: #8a8a8a;
+    --c-white: #ffffff;
+    --c-cream: #fbfaf5;
+    --c-blush: #c994a6;
+    --c-peach: #f4c2a7;
+    --c-mint: #d1ead9;
+    --c-lavender: #d8d4e8;
+    --c-butter: #fde6a2;
+    --c-gold: #e3c48a;
+    --c-shadow: rgba(91, 119, 91, 0.10);
+
+    /* Semantic */
+    --color-bg: linear-gradient(135deg, #fdfbf7 0%, #f1f5f1 100%);
+    --color-surface: var(--c-white);
+    --color-primary: var(--c-sage-500);
+    --color-primary-soft: var(--c-sage-100);
+    --color-primary-dark: var(--c-sage-700);
+    --color-text: var(--c-ink-soft);
+    --color-text-soft: var(--c-soft);
+    --color-border: var(--c-sage-300);
+    --color-decor: var(--c-blush);
+    --color-wedding: var(--c-gold);
+
+    /* Component */
+    --card-radius: 26px;
+    --card-shadow: 0 14px 34px -12px var(--c-shadow);
+    --card-shadow-hover: 0 22px 50px -18px var(--c-shadow);
+    --modal-radius: 32px;
+    --img-radius: 22px;
+    --ease: 0.55s cubic-bezier(0.23, 1, 0.32, 1);
+    --font-heading: 'Lora', serif;
+    --font-heading-alt: 'Playfair Display', serif;
+    --font-body: 'Nunito', sans-serif;
+    --font-deco: 'Dancing Script', cursive;
+    --font-deco-alt: 'Caveat', cursive;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; overflow-x: hidden; }
+  body {
+    font-family: var(--font-body);
+    color: var(--color-text);
+    background: var(--color-bg);
+    line-height: 1.75;
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+    letter-spacing: 0.2px;
+  }
+  body.no-scroll { overflow: hidden; }
+
+  h1, h2, h3, .card-title, .modal-title { font-family: var(--font-heading); font-weight: 600; }
+
+  /* ----------------------------------------------------------------
+     Decorative floating elements (garden, crochet, food & wedding)
+     ---------------------------------------------------------------- */
+  .decorations { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  .deco { position: absolute; pointer-events: none; user-select: none; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.08)); }
+  /* Slow drift across the screen with soft ease-in-out (icons return instead of drifting away completely) */
+  @keyframes driftX {
+    0% { transform: translateX(-10vw) translateY(0) rotate(0deg); }
+    50% { transform: translateX(110vw) translateY(15px) rotate(4deg); }
+    100% { transform: translateX(-10vw) translateY(0) rotate(0deg); }
+  }
+  @keyframes driftY {
+    0% { transform: translateX(0) translateY(-10vh) rotate(0deg); }
+    50% { transform: translateX(-15px) translateY(110vh) rotate(-4deg); }
+    100% { transform: translateX(0) translateY(-10vh) rotate(0deg); }
+  }
+  @keyframes driftDiagonal {
+    0% { transform: translateX(-10vw) translateY(-10vh) rotate(0deg); }
+    50% { transform: translateX(110vw) translateY(110vh) rotate(6deg); }
+    100% { transform: translateX(-10vw) translateY(-10vh) rotate(0deg); }
+  }
+  @keyframes floatCard {
+    0%, 100% { transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg); }
+    50% { transform: translate3d(0, -5px, 2px) rotateX(0.5deg) rotateY(-0.5deg); }
+    100% { transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg); }
+  }
+  .deco-heart   { color: var(--color-decor); opacity: 0.6; font-size: 2.2rem; animation: driftX 45s ease-in-out infinite; }
+  .deco-leaf    { color: var(--color-primary); opacity: 0.65; font-size: 1.9rem; animation: driftY 52s ease-in-out infinite; }
+  .deco-sparkle { color: var(--c-sage-500); opacity: 0.55; font-size: 1.6rem; animation: driftDiagonal 38s ease-in-out infinite; }
+  .deco-yarn    { color: var(--c-peach); opacity: 0.7; font-size: 2rem; animation: driftX 48s ease-in-out infinite; }
+  .deco-thread  { color: var(--c-mint); opacity: 0.65; font-size: 2.1rem; animation: driftY 55s ease-in-out infinite; }
+  .deco-cupcake { color: #f4a7b9; opacity: 0.7; font-size: 2rem; animation: driftDiagonal 50s ease-in-out infinite; }
+  .deco-cookie  { color: var(--c-butter); opacity: 0.7; font-size: 1.8rem; animation: driftX 42s ease-in-out infinite; }
+  .deco-ring    { color: var(--color-wedding); opacity: 0.7; font-size: 2rem; animation: driftY 47s ease-in-out infinite; }
+  .deco-chapel  { color: var(--c-lavender); opacity: 0.7; font-size: 1.9rem; animation: driftDiagonal 44s ease-in-out infinite; }
+  .deco-couple  { color: var(--color-decor); opacity: 0.7; font-size: 2.1rem; animation: driftX 53s ease-in-out infinite; }
+  .deco-toast   { color: var(--c-gold); opacity: 0.7; font-size: 2rem; animation: driftY 41s ease-in-out infinite; }
+  .deco-ribbon  { color: var(--c-blush); opacity: 0.7; font-size: 1.8rem; animation: driftDiagonal 49s ease-in-out infinite; }
+  .deco-cake    { color: #f4c2a7; opacity: 0.7; font-size: 2rem; animation: driftX 46s ease-in-out infinite; }
+  .deco-donut   { color: #d8b48c; opacity: 0.7; font-size: 1.9rem; animation: driftY 51s ease-in-out infinite; }
+  .deco-honey   { color: var(--c-gold); opacity: 0.7; font-size: 1.8rem; animation: driftDiagonal 43s ease-in-out infinite; }
+  .deco-apple   { color: #e87a7a; opacity: 0.7; font-size: 1.9rem; animation: driftX 40s ease-in-out infinite; }
+  .deco-melon   { color: #9ede9e; opacity: 0.7; font-size: 2rem; animation: driftY 48s ease-in-out infinite; }
+  .deco-croissant { color: var(--c-butter); opacity: 0.7; font-size: 1.8rem; animation: driftDiagonal 54s ease-in-out infinite; }
+  .deco-chocolate { color: #8d5a4a; opacity: 0.7; font-size: 1.9rem; animation: driftY 39s ease-in-out infinite; }
+
+  /* ----------------------------------------------------------------
+     Background texture & 3D depth
+     ---------------------------------------------------------------- */
+  .bg-texture {
+    position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(circle at 25% 25%, rgba(130, 160, 130, 0.12) 0%, transparent 50%),
+      radial-gradient(circle at 75% 75%, rgba(201, 148, 166, 0.10) 0%, transparent 50%),
+      radial-gradient(circle at 50% 50%, rgba(253, 250, 245, 0.6) 0%, transparent 70%),
+      linear-gradient(135deg, #fdfbf7 0%, #f1f5f1 100%);
+    background-size: cover;
+  }
+  .bg-noise {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    opacity: 0.04;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.5'/%3E%3C/svg%3E");
+  }
+  .bg-vignette {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background: radial-gradient(circle at center, transparent 40%, rgba(91, 119, 91, 0.08) 100%);
+  }
+
+  /* ----------------------------------------------------------------
+     Loading overlay
+     ---------------------------------------------------------------- */
+  .loading-overlay {
+    position: fixed; inset: 0; z-index: 9999;
+    background: linear-gradient(135deg, #fdfbf7 0%, #f1f5f1 100%);
+    display: grid; place-items: center;
+    transition: opacity 1s ease, visibility 1s ease;
+  }
+  .loading-overlay.fade-out { opacity: 0; visibility: hidden; }
+  .loading-content { text-align: center; }
+  .loading-spinner {
+    width: 56px; height: 56px;
+    border: 3px solid rgba(130, 160, 130, 0.2);
+    border-top-color: var(--color-primary);
+    border-radius: 50%;
+    margin: 0 auto 1.5rem;
+    animation: loadingSpin 1.2s linear infinite;
+  }
+  @keyframes loadingSpin {
+    to { transform: rotate(360deg); }
+  }
+  .loading-text {
+    font-family: var(--font-deco);
+    color: var(--color-primary-dark);
+    font-size: 1.4rem;
+    letter-spacing: 2px;
+    opacity: 0.8;
+    animation: loadingPulse 2s ease-in-out infinite;
+  }
+  @keyframes loadingPulse {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+  }
+
+  /* ----------------------------------------------------------------
+     Header
+     ---------------------------------------------------------------- */
+  .site-header { text-align: center; padding: 3.5rem 1.5rem 2rem; position: relative; z-index: 2; animation: fadeIn 1.3s ease both; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+  .site-title { font-size: clamp(2rem, 5vw, 3.2rem); color: var(--color-primary-dark); letter-spacing: 0.3px; font-weight: 700; }
+  .site-lead { margin-top: 0.8rem; font-size: clamp(1rem, 2vw, 1.2rem); color: var(--color-text-soft); font-style: italic; font-family: var(--font-deco); letter-spacing: 0.5px; }
+
+  /* ----------------------------------------------------------------
+     Timeline
+     ---------------------------------------------------------------- */
+  .timeline { position: relative; max-width: 1000px; margin: 0 auto 8rem; padding: 2rem 1.5rem; z-index: 2; perspective: 1200px; }
+  .timeline::before {
+    content: ''; position: absolute; left: 50%; top: 70px; bottom: 70px;
+    width: 2px; background: var(--color-border); z-index: 0;
+  }
+  .timeline-item { position: relative; margin-bottom: 4rem; min-height: 470px; }
+  .marker {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: 15px; height: 15px; border: 3px solid var(--color-primary);
+    background: var(--color-surface); border-radius: 50%; z-index: 0;
+    box-shadow: 0 0 0 8px var(--color-primary-soft);
+  }
+  .card {
+    position: relative; width: 100%; max-width: 700px; margin: 0 auto;
+    background: var(--color-surface); border: 1px solid rgba(174, 199, 174, 0.4);
+    border-radius: var(--card-radius); box-shadow: var(--card-shadow);
+    padding: 1.75rem 1.5rem; overflow: visible;
+    transition: transform 0.6s ease-in-out, box-shadow 0.6s ease-in-out, border-color 0.6s ease-in-out;
+    cursor: pointer;
+    display: flex; flex-direction: column; gap: 1rem;
+    z-index: 2;
+    transform-style: preserve-3d;
+    animation: floatCard 7s ease-in-out infinite;
+  }
+  .card::before {
+    content: ''; position: absolute; inset: 1px;
+    border-radius: calc(var(--card-radius) - 1px);
+    border: 1px dashed rgba(126, 160, 130, 0.35);
+    pointer-events: none; z-index: 0;
+  }
+  .card:active { transform: scale(0.97) translateZ(-4px); }
+  .card:hover {
+    animation-play-state: paused;
+    transform: translateY(-6px) translateZ(4px);
+    box-shadow: 0 20px 44px -14px var(--c-shadow), 0 0 0 1px rgba(126, 160, 130, 0.15);
+    border-color: rgba(126, 160, 130, 0.6);
+  }
+  @keyframes floatCard {
+    0%, 100% { transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg); }
+    50% { transform: translate3d(0, -5px, 2px) rotateX(0.5deg) rotateY(-0.5deg); }
+    100% { transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg); }
+  }
+
+  /* Small crochet / food / wedding badge on each card */
+  .card-badge {
+    position: absolute; top: 1.1rem; right: 1.1rem;
+    width: 42px; height: 42px; border-radius: 50%;
+    background: var(--color-primary-soft);
+    display: grid; place-items: center; font-size: 1.5rem;
+    border: 1px solid rgba(174, 199, 174, 0.45);
+    z-index: 2; opacity: 0.9;
+  }
+
+  /* ----------------------------------------------------------------
+     Card internals
+     ---------------------------------------------------------------- */
+  .card-image { width: 100%; height: 260px; border-radius: var(--img-radius); overflow: hidden; border: 1px solid rgba(174, 199, 174, 0.3); background: var(--c-sage-50); flex-shrink: 0; position: relative; z-index: 1; }
+  .card-img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.7s ease; }
+  .card:hover .card-img { transform: scale(1.05) rotateX(2deg) translateZ(4px); }
+  .img-fallback {
+    display: none; width: 100%; height: 100%; background: var(--c-sage-50);
+    border-radius: var(--img-radius); border: 1px dashed var(--c-sage-300);
+    color: var(--c-soft); font-size: 0.85rem; display: grid; place-items: center; text-align: center; padding: 1rem;
+  }
+  .card-body { display: flex; flex-direction: column; gap: 0.5rem; position: relative; z-index: 1; }
+  .card-step { font-size: 0.85rem; letter-spacing: 2.5px; text-transform: uppercase; color: var(--color-primary-dark); font-weight: 700; }
+  .card-title { font-size: clamp(1.4rem, 3vw, 1.85rem); color: var(--color-primary-dark); }
+  .card-subtitle { font-size: clamp(0.95rem, 2vw, 1.05rem); color: var(--color-text-soft); font-style: italic; font-family: var(--font-deco-alt); }
+  .card-hint { margin-top: auto; font-size: 0.85rem; color: var(--color-primary); font-weight: 700; display: inline-flex; align-items: center; gap: 0.4rem; }
+
+  /* ----------------------------------------------------------------
+     Modals
+     ---------------------------------------------------------------- */
+  .modal {
+    position: fixed; inset: 0; z-index: 100; display: grid; place-items: center;
+    padding: 1.5rem; opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity 0.45s ease;
+  }
+  .modal.open { opacity: 1; visibility: visible; pointer-events: auto; }
+  .modal-backdrop {
+    position: absolute; inset: 0; background: rgba(42, 52, 42, 0.45);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  }
+  .modal-wrapper {
+    position: relative; z-index: 2; width: 100%; max-width: 680px;
+    max-height: 94vh; display: flex; flex-direction: column;
+    transform: scale(0.92) translateY(14px); opacity: 0;
+    transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease;
+  }
+  .modal.open .modal-wrapper { transform: scale(1) translateY(0); opacity: 1; }
+  .modal-content {
+    background: var(--color-surface); border: 1px solid rgba(174, 199, 174, 0.35);
+    border-radius: var(--modal-radius); box-shadow: 0 32px 74px -22px rgba(0, 0, 0, 0.18);
+    overflow: hidden; display: flex; flex-direction: column;
+    position: relative;
+    transform-style: preserve-3d;
+  }
+  .modal-close {
+    position: absolute; top: 1.2rem; right: 1.2rem; width: 48px; height: 48px;
+    border-radius: 50%; border: 1px solid rgba(174, 199, 174, 0.45);
+    background: var(--color-surface); color: var(--color-text);
+    font-size: 1.7rem; line-height: 1; cursor: pointer;
+    display: grid; place-items: center; z-index: 4;
+    transition: background 0.25s ease, transform 0.25s ease;
+  }
+  .modal-close:hover { background: var(--color-primary-soft); transform: rotate(90deg); }
+  .modal-close:active { transform: rotate(90deg) scale(0.92); }
+
+  .modal-image { width: 100%; height: 310px; flex-shrink: 0; background: var(--c-sage-50); }
+  .modal-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .modal-title { text-align: center; font-size: clamp(1.8rem, 4vw, 2.6rem); color: var(--color-primary-dark); padding: 1.5rem 1rem 0.6rem; }
+  .modal-message {
+    padding: 0 2rem 2.4rem; overflow-y: auto; max-height: 54vh;
+    color: var(--color-text); line-height: 2.0;
+    font-size: 1.15rem;
+    text-align: justify;
+  }
+  .modal-message p {
+    margin-bottom: 1.6rem;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+  }
+  .modal-message p:last-child { margin-bottom: 0; }
+  .message-placeholder { color: var(--color-text-soft); font-style: normal; font-family: var(--font-body); font-weight: 400; }
+  /* Hide scrollbar on modal message but keep scroll ability */
+  .modal-message { -ms-overflow-style: none; scrollbar-width: none; }
+  .modal-message::-webkit-scrollbar { width: 0; display: none; }
+
+  /* ----------------------------------------------------------------
+     Reveal on scroll (centered layout, 3D flip-in)
+     ---------------------------------------------------------------- */
+  .reveal-target { opacity: 0; transform: translate3d(0, 32px, 0) rotateX(15deg); transition: transform 1s ease, opacity 1s ease; }
+  .reveal-target.revealed { opacity: 1; transform: translate3d(0, 0, 0) rotateX(0deg); }
+
+  /* ----------------------------------------------------------------
+     Click burst (hearts, sparkles, yarn, food, wedding)
+     ---------------------------------------------------------------- */
+  .click-item {
+    position: fixed; pointer-events: none; z-index: 99;
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,0.2));
+  }
+  @keyframes floatUp {
+    to { transform: translate3d(0, -42px, 0) scale(1.2); opacity: 0; }
+  }
+
+  /* ----------------------------------------------------------------
+     Responsive
+     ---------------------------------------------------------------- */
+  @media (max-width: 900px) {
+    .timeline::before { left: 50%; top: 60px; bottom: 60px; }
+    .timeline-item { min-height: auto; margin-bottom: 3.6rem; }
+    .marker { left: 50%; top: 50%; transform: translate(-50%, -50%); }
+    .card { width: 90%; max-width: 100%; }
+    .card-image { height: 220px; }
+    .modal-message { max-height: 50vh; padding: 0 1.5rem 2rem; }
+    .site-header { padding: 3rem 1rem 1.5rem; }
+  }
+  @media (max-width: 480px) {
+    .card { padding: 1.25rem 1rem; }
+    .card-image { height: 190px; }
+    .modal-image { height: 230px; }
+    .modal-close { top: 0.9rem; right: 0.9rem; width: 44px; height: 44px; font-size: 1.5rem; }
+    .card-badge { top: 0.9rem; right: 0.9rem; width: 38px; height: 38px; font-size: 1.3rem; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Loading overlay -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-content">
+      <div class="loading-spinner"></div>
+      <p class="loading-text">I Love you So Much Love 💚🤍</p>
+    </div>
+  </div>
+
+  <div class="bg-texture" aria-hidden="true"></div>
+  <div class="bg-noise" aria-hidden="true"></div>
+  <div class="bg-vignette" aria-hidden="true"></div>
+
+  <div class="decorations" aria-hidden="true">
+    <!-- Garden -->
+    <span class="deco deco-heart" style="left: 6%; top: 18%; font-size: 2.3rem;">♡</span>
+    <span class="deco deco-sparkle" style="left: 89%; top: 12%; font-size: 1.6rem;">✦</span>
+    <span class="deco deco-leaf" style="left: 14%; top: 36%; font-size: 1.9rem;">🌿</span>
+    <span class="deco deco-heart" style="right: 6%; top: 48%; font-size: 2.1rem;">♡</span>
+    <span class="deco deco-leaf" style="right: 12%; bottom: 20%; font-size: 2.2rem;">🍃</span>
+    <span class="deco deco-sparkle" style="left: 30%; bottom: 14%; font-size: 1.7rem;">✦</span>
+    <span class="deco deco-heart" style="left: 84%; bottom: 32%; font-size: 2.4rem;">♡</span>
+    <span class="deco deco-leaf" style="left: 56%; top: 16%; font-size: 2rem;">🌿</span>
+
+    <!-- Crochet -->
+    <span class="deco deco-yarn" style="left: 8%; top: 56%; font-size: 2.1rem;">🧶</span>
+    <span class="deco deco-thread" style="right: 14%; top: 30%; font-size: 2.2rem;">🧵</span>
+    <span class="deco deco-yarn" style="right: 8%; top: 60%; font-size: 1.9rem;">🧶</span>
+    <span class="deco deco-thread" style="left: 72%; top: 14%; font-size: 2rem;">🧵</span>
+
+    <!-- Food -->
+    <span class="deco deco-cupcake" style="right: 22%; top: 22%; font-size: 2rem;">🧁</span>
+    <span class="deco deco-cookie" style="right: 30%; bottom: 28%; font-size: 1.8rem;">🍪</span>
+    <span class="deco deco-cupcake" style="left: 18%; bottom: 38%; font-size: 2rem;">🧁</span>
+    <span class="deco deco-cookie" style="left: 62%; bottom: 26%; font-size: 1.9rem;">🍪</span>
+    <span class="deco deco-cake" style="right: 40%; top: 66%; font-size: 2rem;">🍰</span>
+    <span class="deco deco-donut" style="left: 52%; bottom: 16%; font-size: 1.9rem;">🍩</span>
+    <span class="deco deco-honey" style="right: 8%; top: 74%; font-size: 1.8rem;">🍯</span>
+    <span class="deco deco-apple" style="left: 2%; top: 42%; font-size: 1.9rem;">🍎</span>
+    <span class="deco deco-melon" style="right: 2%; bottom: 40%; font-size: 2rem;">🍉</span>
+    <span class="deco deco-croissant" style="left: 44%; top: 8%; font-size: 1.8rem;">🥐</span>
+    <span class="deco deco-chocolate" style="right: 46%; bottom: 34%; font-size: 1.9rem;">🍫</span>
+
+    <!-- Wedding -->
+    <span class="deco deco-ring" style="left: 90%; top: 40%; font-size: 2rem;">💍</span>
+    <span class="deco deco-chapel" style="right: 20%; top: 52%; font-size: 1.9rem;">💒</span>
+    <span class="deco deco-couple" style="left: 48%; bottom: 30%; font-size: 2.1rem;">💑</span>
+    <span class="deco deco-toast" style="right: 10%; top: 16%; font-size: 2rem;">🥂</span>
+    <span class="deco deco-ribbon" style="left: 10%; bottom: 16%; font-size: 1.8rem;">🎀</span>
+    <span class="deco deco-ring" style="left: 34%; top: 58%; font-size: 1.8rem;">💍</span>
+    <span class="deco deco-chapel" style="right: 4%; top: 70%; font-size: 1.9rem;">💒</span>
+    <span class="deco deco-toast" style="left: 76%; bottom: 12%; font-size: 2rem;">🥂</span>
+  </div>
+
+  <header class="site-header">
+    <h1 class="site-title">A Year-End Message for You</h1>
+    <p class="site-lead">Open each card to read my messages</p>
+  </header>
+
+  <main class="timeline" id="timeline">
+
+    <!-- SORRY CARD -->
+    <section class="timeline-item reveal-target" data-card="sorry" tabindex="0" role="button" aria-label="Open the Sorry message" aria-controls="modal-sorry">
+      <div class="marker" aria-hidden="true"></div>
+      <div class="card">
+        <span class="card-badge" aria-hidden="true">🧶</span>
+        <div class="card-image">
+          <!-- INSERT SORRY IMAGE HERE: replace src="assets/images/sorry.jpg" with your image file path or URL -->
+          <img src="assets/images/sorry.jpg" alt="Sorry image" class="card-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';">
+        </div>
+        <div class="card-body">
+          <span class="card-step">01</span>
+          <h2 class="card-title">Sorry</h2>
+          <p class="card-subtitle">A message of apology for everything Love 🥺</p>
+          <p class="card-hint">Tap to open<span aria-hidden="true">&rarr;</span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- THANK YOU CARD -->
+    <section class="timeline-item reveal-target" data-card="thank-you" tabindex="0" role="button" aria-label="Open the Thank You message" aria-controls="modal-thank-you">
+      <div class="marker" aria-hidden="true"></div>
+      <div class="card">
+        <span class="card-badge" aria-hidden="true">🥂</span>
+        <div class="card-image">
+          <!-- INSERT THANK YOU IMAGE HERE: replace src="assets/images/thank-you.jpg" with your image file path or URL -->
+          <img src="assets/images/thank-you.jpg" alt="Thank you image" class="card-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';">
+        </div>
+        <div class="card-body">
+          <span class="card-step">02</span>
+          <h2 class="card-title">Thank You</h2>
+          <p class="card-subtitle">A message of gratitude</p>
+          <p class="card-hint">Tap to open<span aria-hidden="true">&rarr;</span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FUTURE CARD -->
+    <section class="timeline-item reveal-target" data-card="future" tabindex="0" role="button" aria-label="Open the Future message" aria-controls="modal-future">
+      <div class="marker" aria-hidden="true"></div>
+      <div class="card">
+        <span class="card-badge" aria-hidden="true">💒</span>
+        <div class="card-image">
+          <!-- INSERT FUTURE IMAGE HERE: replace src="assets/images/future.jpg" with your image file path or URL -->
+          <img src="assets/images/future.jpg" alt="Future image" class="card-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';">
+        </div>
+        <div class="card-body">
+          <span class="card-step">03</span>
+          <h2 class="card-title">Future</h2>
+          <p class="card-subtitle">A message of hope</p>
+          <p class="card-hint">Tap to open<span aria-hidden="true">&rarr;</span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- I LOVE YOU CARD -->
+    <section class="timeline-item reveal-target" data-card="i-love-you" tabindex="0" role="button" aria-label="Open the I Love You message" aria-controls="modal-i-love-you">
+      <div class="marker" aria-hidden="true"></div>
+      <div class="card">
+        <span class="card-badge" aria-hidden="true">💖</span>
+        <div class="card-image">
+          <!-- INSERT I LOVE YOU IMAGE HERE: replace src="assets/images/i-love-you.jpg" with your image file path or URL -->
+          <img src="assets/images/i-love-you.jpg" alt="I love you image" class="card-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';">
+        </div>
+        <div class="card-body">
+          <span class="card-step">04</span>
+          <h2 class="card-title">I Love You</h2>
+          <p class="card-subtitle">A message of love</p>
+          <p class="card-hint">Tap to open<span aria-hidden="true">&rarr;</span></p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- SORRY MODAL -->
+  <div class="modal" id="modal-sorry" role="dialog" aria-modal="true" aria-labelledby="modal-sorry-title" aria-hidden="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-wrapper">
+      <div class="modal-content">
+        <button class="modal-close" data-close-modal aria-label="Close Sorry message">&times;</button>
+        <div class="modal-image">
+          <!-- INSERT SORRY IMAGE HERE: replace src="assets/images/sorry.jpg" with your image file path or URL -->
+          <img src="assets/images/sorry.jpg" alt="Sorry image" class="modal-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';">
+        </div>
+        <h2 class="modal-title" id="modal-sorry-title">Sorry</h2>
+        <div class="modal-message">
+          <!-- INSERT SORRY MESSAGE HERE -->
+          <p class="message-placeholder">Love, I just want to start by saying sorry for everything that I have done. Sorry kung may mga nagawa ako na nakapagpasakit ng feelings mo, sorry kung may mga nasabi ako na hindi maganda, and sorry kung may mga pagkakataon na hindi ko naiparamdam sa iyo kung gaano ka kahalaga sa akin.</p>
+          <p class="message-placeholder">I know that I am not perfect and I know that there are times when I make mistakes without realizing how much they affect you. I am truly sorry for making you worry, for making you overthink, and for making you feel things that you do not deserve to feel. I never want to be the reason why your heart feels heavy. I never want you to spend your time crying or questioning yourself because of something that I have done.</p>
+          <p class="message-placeholder">Sorry love if there are times when I fail to understand you. Sorry if there are moments when I do not know how to comfort you properly or when I struggle to find the right words to make you feel better. Please know that I am always willing to listen to you and understand what you feel.</p>
+          <p class="message-placeholder">You do not have to hide your sadness from me or pretend that everything is okay just because you do not want to worry me. You can always tell me what is bothering you because I want to understand you more. I want to learn how to love you better and how to take care of your feelings in the way that you deserve.</p>
+          <p class="message-placeholder">I know that saying sorry is not enough to make everything better, but I hope you can see that I genuinely want to improve myself. I do not want to keep repeating the same mistakes. I want my actions to show you that I am serious about becoming a better person and a better partner for you.</p>
+          <p class="message-placeholder">I do not expect you to forget everything immediately, and I will never force you to be okay right away. Take your time whenever you need it, love. I will do my best to be more understanding, more patient, and more careful with your heart. I am sorry for everything, love, and I hope you never doubt that your feelings matter to me.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- THANK YOU MODAL -->
+  <div class="modal" id="modal-thank-you" role="dialog" aria-modal="true" aria-labelledby="modal-thank-you-title" aria-hidden="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-wrapper">
+      <div class="modal-content">
+        <button class="modal-close" data-close-modal aria-label="Close Thank You message">&times;</button>
+        <div class="modal-image">
+          <!-- INSERT THANK YOU IMAGE HERE: replace src="assets/images/thank-you.jpg" with your image file path or URL -->
+          <img src="assets/images/thank-you.jpg" alt="Thank you image" class="modal-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';">
+        </div>
+        <h2 class="modal-title" id="modal-thank-you-title">Thank You</h2>
+        <div class="modal-message">
+          <!-- INSERT THANK YOU MESSAGE HERE -->
+          <p class="message-placeholder">I also want to thank you for everything, love. Thank you for all the little things that you do for me, even those things that you probably think I do not notice. Thank you for your patience, your understanding, your love, and your effort.</p>
+          <p class="message-placeholder">Thank you for choosing to stay even during the times when things are not always easy between us. Thank you for giving me chances to understand my mistakes and become better. Thank you for not giving up on us whenever we face misunderstandings and difficult moments.</p>
+          <p class="message-placeholder">Thank you because you stayed, love. I know that staying is not always easy, especially when there are times when I make mistakes or when we do not understand each other. I appreciate you more than I can explain.</p>
+          <p class="message-placeholder">I appreciate every moment that you spend with me, every time you make an effort to understand me, every time you check on me, and every time you remind me that I am loved. Even the simplest things you do mean so much to me.</p>
+          <p class="message-placeholder">You make me feel that I have someone who genuinely cares about me, and I hope you know that I never take that for granted. Thank you for being part of my life and for allowing me to be part of yours.</p>
+          <p class="message-placeholder">Thank you for sharing your happiness, sadness, worries, and dreams with me. Thank you for trusting me with your feelings and for letting me know the things that are happening inside your heart.</p>
+          <p class="message-placeholder">I know that I still have so much to learn about you, and I want to keep discovering every little thing that makes you who you are. I want to know what makes you happy, what makes you sad, what makes you feel safe, and what I can do to make your days a little easier.</p>
+          <p class="message-placeholder">I hope I can also give you the same love, patience, and understanding that you have given me. I hope I can make you feel appreciated every day and remind you that your efforts never go unnoticed.</p>
+          <p class="message-placeholder">You deserve to be thanked not only during special occasions but also on ordinary days. Thank you for being you, love. Thank you for being someone I can love, someone I can share my days with, and someone I can imagine spending my future with.</p>
+          <p class="message-placeholder">I am genuinely grateful that I have you in my life.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FUTURE MODAL -->
+  <div class="modal" id="modal-future" role="dialog" aria-modal="true" aria-labelledby="modal-future-title" aria-hidden="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-wrapper">
+      <div class="modal-content">
+        <button class="modal-close" data-close-modal aria-label="Close Future message">&times;</button>
+        <div class="modal-image">
+          <!-- INSERT FUTURE IMAGE HERE: replace src="assets/images/future.jpg" with your image file path or URL -->
+          <img src="assets/images/future.jpg" alt="Future image" class="modal-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';">
+        </div>
+        <h2 class="modal-title" id="modal-future-title">Future</h2>
+        <div class="modal-message">
+          <!-- INSERT FUTURE MESSAGE HERE -->
+          <p class="message-placeholder">Love, when I think about my future, I always hope that you will be part of it. I do not just want you in my life for a short time. I want to build a future with you, grow with you, and experience all the things that life has waiting for us.</p>
+          <p class="message-placeholder">I want to marry you someday. I want to reach that point in our lives where I can finally call you my wife and spend every day choosing you as my partner. I want to wake up beside you, take care of you, share meals with you, laugh with you, and face every challenge with you.</p>
+          <p class="message-placeholder">I know that we still have a long way to go before we reach that future, and I know that there will be many things we need to work on along the way. But I am willing to take things one step at a time with you.</p>
+          <p class="message-placeholder">I do not need everything to happen immediately because what matters to me is that we continue moving forward together. I want us to grow not only as individuals but also as partners.</p>
+          <p class="message-placeholder">I want us to become better at understanding each other, communicating with each other, and handling difficult situations without hurting one another.</p>
+          <p class="message-placeholder">I promise that I will do my best to help and support you in everything that I can. I want to be someone you can depend on whenever life becomes difficult.</p>
+          <p class="message-placeholder">I want to support your dreams, encourage you when you feel tired, and remind you of how capable you are whenever you start doubting yourself. I want to celebrate your achievements no matter how big or small they are.</p>
+          <p class="message-placeholder">I want to be there during your happiest moments and also during the days when you feel like everything is too difficult.</p>
+          <p class="message-placeholder">I want to work hard so that someday I can give us a comfortable and peaceful life. I want to become someone who can provide support not only through words but also through actions.</p>
+          <p class="message-placeholder">I want to help you with your responsibilities, understand your struggles, and make sure that you never feel like you have to face everything alone.</p>
+          <p class="message-placeholder">I know that I cannot promise a perfect life because life will always have unexpected challenges, but I can promise that I will keep trying and that I will not stop working toward the future that we both deserve.</p>
+          <p class="message-placeholder">I want to see you achieve everything that you have been dreaming of. I want to be proud of you and I want you to be proud of yourself too.</p>
+          <p class="message-placeholder">I do not want you to feel that you need to give up your dreams just because you are in a relationship with me. Instead, I want to be one of the people who encourage you to reach them.</p>
+          <p class="message-placeholder">I want us to support each other and remind each other that we can achieve so many things as long as we continue trying.</p>
+          <p class="message-placeholder">And when the time finally comes for us to build our own family, I hope we can look back at everything we have been through and smile because we never stopped choosing each other.</p>
+          <p class="message-placeholder">I want a future where we can enjoy the simple things together, where we can talk about our days, laugh about random things, and find happiness even in the smallest moments. I want that future with you, love.</p>
+          <p class="message-placeholder">I am not saying these things just to make you happy right now. I am telling you because these are the things that I genuinely hope to experience with you someday.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- I LOVE YOU MODAL -->
+  <div class="modal" id="modal-i-love-you" role="dialog" aria-modal="true" aria-labelledby="modal-i-love-you-title" aria-hidden="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-wrapper">
+      <div class="modal-content">
+        <button class="modal-close" data-close-modal aria-label="Close I Love You message">&times;</button>
+        <div class="modal-image">
+          <!-- INSERT I LOVE YOU IMAGE HERE: replace src="assets/images/i-love-you.jpg" with your image file path or URL -->
+          <img src="assets/images/i-love-you.jpg" alt="I love you image" class="modal-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';">
+        </div>
+        <h2 class="modal-title" id="modal-i-love-you-title">I Love You</h2>
+        <div class="modal-message">
+          <!-- INSERT I LOVE YOU MESSAGE HERE -->
+          <p class="message-placeholder">I love you during your happy days and I love you during your difficult days. I love you when you are feeling confident and I love you when you are having doubts about yourself.</p>
+          <p class="message-placeholder">You do not have to be happy all the time just to make me happy. You do not have to pretend that you are okay whenever you are not. I want you to feel comfortable being yourself around me.</p>
+          <p class="message-placeholder">I want you to know that you can be vulnerable with me and that you do not always have to be strong. If you feel tired, you can rest. If you feel sad, you can tell me. If you need someone to listen, I will do my best to be there for you.</p>
+          <p class="message-placeholder">Please do not ever think that you are difficult to love just because you have days when you feel emotional or overwhelmed. You are human, love, and you have feelings that deserve to be understood.</p>
+          <p class="message-placeholder">I want to love you with patience and care. I want to understand you even when it takes time, and I want to keep learning about the things that make you feel loved.</p>
+          <p class="message-placeholder">I want you to feel safe with me, not pressured, not scared, and not unsure of where you stand in my life.</p>
+          <p class="message-placeholder">You are someone I genuinely treasure, and I hope I can make you feel that every single day. I want to be the person who makes you smile after a tiring day.</p>
+          <p class="message-placeholder">I want to be the person you can talk to about anything, even the most random things. I want to hear about your little stories, your dreams, your worries, and everything that happens in your day.</p>
+          <p class="message-placeholder">I want to share my life with you, and I want you to know that I am always interested in what you feel and what you have to say.</p>
+          <p class="message-placeholder">I cannot promise that I will never make mistakes again, but I can promise that I will keep learning and improving. I will keep choosing to understand you, respect you, and love you properly.</p>
+          <p class="message-placeholder">I want my love to be something that brings you peace instead of worry. I want you to feel appreciated instead of neglected, understood instead of ignored, and loved instead of uncertain.</p>
+          <p class="message-placeholder">I hope you never forget how important you are to me. No matter how many times I say I love you, I will always mean it from the bottom of my heart.</p>
+          <p class="message-placeholder">I am thankful for you, proud of you, and happy that I get to love someone like you.</p>
+          <p class="message-placeholder">I want to continue making memories with you, growing with you, and building the future that we always talk about.</p>
+          <p class="message-placeholder">I love you so much, love. More than I can properly explain through words. I hope you can feel how sincere I am through everything I say and everything I do.</p>
+          <p class="message-placeholder">Please take care of yourself and never forget that you deserve happiness, peace, patience, and genuine love.</p>
+          <p class="message-placeholder">I am here, and I want to keep doing my best for us. I love you today, I will love you tomorrow, and I hope to keep loving you through all the days that we still have ahead of us.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  'use strict';
+
+  // Loading overlay: fade out after startup
+  (function () {
+    var overlay = document.getElementById('loadingOverlay');
+    if (!overlay) return;
+    setTimeout(function () {
+      overlay.classList.add('fade-out');
+      setTimeout(function () {
+        overlay.remove();
+      }, 1000);
+    }, 1800);
+  })();
+
+  let activeModalId = null;
+
+  function openModal(id) {
+    if (activeModalId === id) return;
+    closeModal();
+    const modal = document.getElementById('modal-' + id);
+    if (!modal) return;
+    activeModalId = id;
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('no-scroll');
+    const closeBtn = modal.querySelector('[data-close-modal]');
+    if (closeBtn) closeBtn.focus();
+  }
+
+  function closeModal() {
+    if (!activeModalId) return;
+    const modal = document.getElementById('modal-' + activeModalId);
+    if (modal) {
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+    }
+    activeModalId = null;
+    document.body.classList.remove('no-scroll');
+  }
+
+  function bindCard(card) {
+    const id = card.getAttribute('data-card');
+    function open() { openModal(id); }
+    card.addEventListener('click', open);
+    card.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        open();
+      }
+    });
+    card.addEventListener('click', function (e) {
+      card.style.transform = '';
+      card.style.animationPlayState = 'running';
+      spawnBurst(e.clientX, e.clientY);
+    });
+  }
+
+  document.querySelectorAll('[data-card]').forEach(bindCard);
+
+  document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
+    btn.addEventListener('click', closeModal);
+  });
+
+  document.querySelectorAll('.modal-backdrop').forEach(function (backdrop) {
+    backdrop.addEventListener('click', function (e) {
+      if (e.target === backdrop) closeModal();
+    });
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeModal();
+  });
+
+  function spawnBurst(x, y) {
+    const items = ['♡', '✦', '🧶', '🧁', '💍', '💖', '🍰', '🍩', '🥂', '🍪'];
+    const count = 8;
+    for (let i = 0; i < count; i++) {
+      const el = document.createElement('span');
+      el.className = 'click-item';
+      el.textContent = items[i % items.length];
+      const offsetX = (Math.random() - 0.5) * 44;
+      const offsetY = (Math.random() - 0.5) * 24;
+      el.style.left = (x + offsetX) + 'px';
+      el.style.top = (y + offsetY) + 'px';
+      el.style.fontSize = (1.2 + Math.random() * 0.8) + 'rem';
+      el.style.opacity = 0.85;
+      el.style.animation = 'floatUp ' + (0.7 + Math.random() * 0.5) + 's ease-out forwards';
+      document.body.appendChild(el);
+      setTimeout(function () { el.remove(); }, 1200);
+    }
+  }
+
+  /* 3D tilt-on-hover for timeline cards */
+  document.querySelectorAll('.card').forEach(function (card) {
+    card.addEventListener('mousemove', function (e) {
+      const rect = card.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      const rotateX = ((e.clientY - centerY) / rect.height) * -3;  // max -3deg to +3deg (soft)
+      const rotateY = ((e.clientX - centerX) / rect.width) * 3;    // max -3deg to +3deg (soft)
+      card.style.transform = 'translateY(-10px) translateZ(8px) rotateX(' + rotateX + 'deg) rotateY(' + rotateY + 'deg)';
+      card.style.transition = 'transform 0.1s ease';
+    });
+    card.addEventListener('mouseleave', function () {
+      card.style.transform = '';
+    });
+  });
+
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('revealed');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '10% 0px 10% 0px' });
+    document.querySelectorAll('.reveal-target').forEach(function (el) {
+      observer.observe(el);
+    });
+  } else {
+    document.querySelectorAll('.reveal-target').forEach(function (el) {
+      el.classList.add('revealed');
+    });
+  }
+})();
+</script>
+
+</body>
+</html>
